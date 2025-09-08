@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String   @id @default(uuid())
+  name     String
+  email    String   @unique
+  password String
+  role     Role
+
+  kos      Kos[]       @relation("UserKos")
+  reviews  Review[]
+  bookings Booking[]
+}
+
+model Kos {
+  id            String          @id @default(uuid())
+  userId        String
+  name          String
+  address       String
+  pricePerMonth Int
+  gender        Gender
+
+  owner         User            @relation("UserKos", fields: [userId], references: [id])
+  images        KosImage[]
+  facilities    KosFacility[]
+  reviews       Review[]
+  bookings      Booking[]
+}
+
+model KosImage {
+  id     String @id @default(uuid())
+  kosId  String
+  file   String
+
+  kos    Kos    @relation(fields: [kosId], references: [id])
+}
+
+model KosFacility {
+  id       String @id @default(uuid())
+  kosId    String
+  facility String
+
+  kos      Kos    @relation(fields: [kosId], references: [id])
+}
+
+model Review {
+  id      String @id @default(uuid())
+  kosId   String
+  userId  String
+  comment String
+
+  kos     Kos    @relation(fields: [kosId], references: [id])
+  user    User   @relation(fields: [userId], references: [id])
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  kosId     String
+  userId    String
+  startDate DateTime
+  endDate   DateTime
+  status    BookingStatus @default(PENDING)
+
+  kos       Kos      @relation(fields: [kosId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+enum Role {
+  owner
+  society
+}
+
+enum Gender {
+  male
+  female
+  all
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPT
+  REJECT
+}
